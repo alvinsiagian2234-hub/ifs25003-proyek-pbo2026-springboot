@@ -1,0 +1,17 @@
+.env
+.env.*
+!.env.example
+uploads/
+target/
+.idea/
+.vscode/
+*.log
+.DS_Store
+node_modules/
+src/main/frontend/generated/
+src/main/bundles/
+.vaadin/
+package-lock.json
+tsconfig.json
+types.d.ts
+vite.generated.ts

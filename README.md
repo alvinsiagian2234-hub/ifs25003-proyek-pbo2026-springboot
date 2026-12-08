@@ -1914,24 +1914,24 @@ Semua pengembangan lanjutan harus menjaga prinsip bahwa keputusan mutu final tet
 
 Gunakan checklist ini untuk memperbarui status berdasarkan bukti implementasi nyata.
 
-| Area | Status awal | Bukti yang harus tersedia |
+| Area | Status | Bukti yang tersedia |
 |---|---|---|
-| Analisis kebutuhan | `PLANNED` | Spesifikasi kebutuhan dan user story |
-| Clean Architecture | `PLANNED` | Struktur package dan review dependency |
-| Database | `PLANNED` | Schema, constraint, seed, test JDBC |
-| Authentication & RBAC | `PLANNED` | Test login, session, role guard |
-| Product management | `PLANNED` | CRUD dan validasi |
-| Production order/batch | `PLANNED` | CRUD, relasi, status workflow |
-| Inspection | `PLANNED` | Form, aturan kuantitas, transaksi |
-| Defect findings | `PLANNED` | Kategori, severity, deskripsi, evidence |
-| Corrective action | `PLANNED` | Assignment, status, verifikasi |
-| Dashboard/report | `PLANNED` | Query, filter, uji angka |
-| AI integration | `PLANNED` | Port, adapter, mock, validasi JSON, review UI |
-| JaCoCo | `PLANNED` | Laporan coverage dan check berhasil |
-| Jenkins | `PLANNED` | Pipeline delapan stage |
-| SonarQube | `PLANNED` | Project analysis dan Quality Gate |
-| Trivy | `PLANNED` | Hasil vulnerability scan |
-| Delcom deployment | `PLANNED` | URL aktif dan bukti verifikasi |
+| Analisis kebutuhan | `VERIFIED` | Spesifikasi kebutuhan lengkap pada README ini |
+| Clean Architecture | `VERIFIED` | Struktur package `org.delcom.ifs25003springbootdefectwise` + `DependencyRuleTest` |
+| Database | `VERIFIED` | `schema.sql` (10 tabel, 12 index), `SchemaInitializer`, `DataSeeder`, `JdbcRepositoriesIntegrationTest` (H2 PostgreSQL mode) |
+| Authentication & RBAC | `VERIFIED` | BCrypt, `AuthSession`, `RouteAccessGuard`, `AccessGuard`, `AuthAndMasterDataUseCasesTest`, `VaadinViewsKaribuTest` |
+| Product management | `VERIFIED` | `ProductUseCase`, `JdbcProductRepository` (allowlisted sort/search), `ProductListView` |
+| Production order/batch | `VERIFIED` | `ProductionOrderUseCase`, `ProductionBatchUseCase`, workflow status, `ProductionOrderView`, `ProductionBatchView` |
+| Inspection | `VERIFIED` | `InspectionUseCase`, transaksi atomik JDBC, validasi keseimbangan kuantitas, `InspectionListView`/`FormView`/`DetailView` |
+| Defect findings | `VERIFIED` | 8 kategori seed, validasi kategori aktif, `LocalFileStorage` (magic bytes + kompensasi rollback), `EvidencePreviewDialog` |
+| Corrective action | `VERIFIED` | `CorrectiveActionUseCase`, proteksi kepemilikan operator & anti-self-verification, `CorrectiveActionView` |
+| Dashboard/report | `VERIFIED` | `DashboardAnalyticsUseCase`, `JdbcAnalyticsRepository`, deteksi anomali deterministik, `DashboardView`, `ReportView` + ekspor CSV |
+| AI integration | `VERIFIED` | Port `AiService`, `OpenAiCompatibleAiService`, `OpenAiCompatibleAiServiceTest` (HTTP stub), validasi JSON & review UI human-in-the-loop |
+| JaCoCo | `VERIFIED` | `.\mvnw.cmd clean verify` lulus 100% Instruction, Branch, Line, Method, dan Class (68 kelas) |
+| Jenkins | `PARTIALLY_VERIFIED` | `Jenkinsfile` 8 stage tersedia; menunggu eksekusi di server Jenkins |
+| SonarQube | `PARTIALLY_VERIFIED` | `sonar-project.properties` & `target/site/jacoco/jacoco.xml` siap; menunggu analisis server SonarQube |
+| Trivy | `PARTIALLY_VERIFIED` | Stage Trivy (`HIGH,CRITICAL`) dikonfigurasi pada `Jenkinsfile`; menunggu runner Jenkins |
+| Delcom deployment | `PLANNED` | Integrasi deploy & polling progress dikonfigurasi pada `Jenkinsfile`; menunggu credential & website Delcom |
 
 > Ubah status menjadi `IN_PROGRESS`, `PARTIALLY_VERIFIED`, atau `VERIFIED` hanya setelah ada bukti yang dapat diperiksa. Hindari menandai seluruh fitur selesai berdasarkan mockup atau dokumentasi.
 

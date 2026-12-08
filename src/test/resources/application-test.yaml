@@ -1,0 +1,27 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:defectwise_test;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ""
+    driver-class-name: org.h2.Driver
+
+defectwise:
+  env: test
+  timezone: Asia/Jakarta
+  allow-self-registration: true
+  seed-demo-data: false
+  root:
+    username: admin
+    password: TestAdminPassword123!
+    full-name: Test Administrator
+  storage:
+    path: target/test-uploads
+    max-upload-size-mb: 5
+  ai:
+    enabled: false
+    endpoint: http://localhost:9999/v1/chat/completions
+    api-key: test-unused-key
+    model: test-model
+    timeout-seconds: 5
+    max-retries: 1
+    prompt-version: defectwise-v1

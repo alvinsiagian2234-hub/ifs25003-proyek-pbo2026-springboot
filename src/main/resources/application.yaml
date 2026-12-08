@@ -1,0 +1,47 @@
+server:
+  port: ${APP_PORT:8080}
+  servlet:
+    session:
+      cookie:
+        http-only: true
+        secure: ${COOKIE_SECURE:false}
+        same-site: lax
+
+spring:
+  application:
+    name: defectwise
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/proyek_pbo2026_defectwise}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:}
+    driver-class-name: ${DB_DRIVER:org.postgresql.Driver}
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 15000
+
+vaadin:
+  launch-browser: false
+  allowed-packages: com.vaadin,org.vaadin,org.delcom.ifs25003springbootdefectwise
+
+defectwise:
+  env: ${APP_ENV:development}
+  base-url: ${APP_BASE_URL:http://localhost:8080}
+  timezone: ${APP_TIMEZONE:Asia/Jakarta}
+  allow-self-registration: ${APP_ALLOW_SELF_REGISTRATION:true}
+  seed-demo-data: ${APP_SEED_DEMO_DATA:false}
+  root:
+    username: ${ROOT_USERNAME:admin}
+    password: ${ROOT_PASSWORD:}
+    full-name: ${ROOT_FULL_NAME:System Administrator}
+  storage:
+    path: ${FILE_STORAGE_PATH:./uploads}
+    max-upload-size-mb: ${MAX_UPLOAD_SIZE_MB:5}
+  ai:
+    enabled: ${OPENAI_ENABLED:false}
+    endpoint: ${OPENAI_ENDPOINT:}
+    api-key: ${OPENAI_KEY:}
+    model: ${OPENAI_MODEL:gpt-4o-mini}
+    timeout-seconds: ${OPENAI_TIMEOUT_SECONDS:30}
+    max-retries: ${OPENAI_MAX_RETRIES:1}
+    prompt-version: ${AI_PROMPT_VERSION:defectwise-v1}
