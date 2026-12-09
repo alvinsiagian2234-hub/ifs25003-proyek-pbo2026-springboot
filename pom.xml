@@ -13,7 +13,7 @@
 
     <groupId>org.delcom</groupId>
     <artifactId>ifs25003-proyek-pbo2026-springboot</artifactId>
-    <version>1.0.0</version>
+    <version>1.0.0-SNAPSHOT</version>
     <name>DefectWise</name>
     <description>Sistem Informasi Manajemen dan Pengendalian Mutu Produksi Konveksi Berbasis Web dengan AI</description>
 
