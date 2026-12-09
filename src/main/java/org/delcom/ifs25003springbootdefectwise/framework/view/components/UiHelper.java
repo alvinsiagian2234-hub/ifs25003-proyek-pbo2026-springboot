@@ -4,7 +4,7 @@ import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.confirmdialog.ConfirmDialog;
 import com.vaadin.flow.component.html.Div;
-import com.vaadin.flow.component.html.H2;
+import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.Icon;
@@ -88,9 +88,9 @@ public final class UiHelper {
         VerticalLayout left = new VerticalLayout();
         left.setPadding(false);
         left.setSpacing(false);
-        H2 h2 = new H2(title);
-        h2.addClassName("dw-page-title");
-        left.add(h2);
+        H1 h1 = new H1(title);
+        h1.addClassName("dw-page-title");
+        left.add(h1);
         if (subtitle != null && !subtitle.isBlank()) {
             Paragraph p = new Paragraph(subtitle);
             p.addClassName("dw-page-subtitle");

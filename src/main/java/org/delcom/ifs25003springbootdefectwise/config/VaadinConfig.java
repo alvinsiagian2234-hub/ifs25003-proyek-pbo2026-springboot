@@ -13,5 +13,8 @@ public class VaadinConfig implements AppShellConfigurator {
     @Override
     public void configurePage(AppShellSettings settings) {
         settings.setPageTitle("DefectWise — Sistem Pengendalian Mutu Konveksi");
+        settings.addMetaTag("description",
+                "DefectWise adalah sistem pengendalian mutu (QC) produksi konveksi: inspeksi, analisis cacat, corrective action, dan laporan mutu.");
+        settings.addLink("icon", "data:,");
     }
 }

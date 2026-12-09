@@ -6,6 +6,7 @@ import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
+import com.vaadin.flow.component.html.Main;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.VaadinIcon;
@@ -26,7 +27,7 @@ import org.delcom.ifs25003springbootdefectwise.usecase.auth.AuthUseCase;
 
 @Route("register")
 @PageTitle("Registrasi — DefectWise")
-public class RegisterView extends Div implements BeforeEnterObserver {
+public class RegisterView extends Main implements BeforeEnterObserver {
 
     private final AuthSession authSession;
     private final AuthUseCase authUseCase;
