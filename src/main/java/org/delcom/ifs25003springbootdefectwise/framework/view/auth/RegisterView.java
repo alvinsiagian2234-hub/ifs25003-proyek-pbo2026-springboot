@@ -10,6 +10,7 @@ import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.vaadin.flow.component.progressbar.ProgressBar;
 import com.vaadin.flow.component.textfield.PasswordField;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.router.BeforeEnterEvent;
@@ -68,6 +69,10 @@ public class RegisterView extends Div implements BeforeEnterObserver {
         confirmField.setWidthFull();
         confirmField.setRequiredIndicatorVisible(true);
 
+        ProgressBar progressBar = new ProgressBar();
+        progressBar.setIndeterminate(true);
+        progressBar.setVisible(false);
+
         Button registerBtn = new Button("Daftar", VaadinIcon.USER_CHECK.create(), e -> {
             errorBox.setVisible(false);
             if (!passwordField.getValue().equals(confirmField.getValue())) {
@@ -75,11 +80,13 @@ public class RegisterView extends Div implements BeforeEnterObserver {
                 errorBox.setVisible(true);
                 return;
             }
+            progressBar.setVisible(true);
             try {
                 authUseCase.register(usernameField.getValue(), passwordField.getValue(), fullNameField.getValue());
                 UiHelper.notifySuccess("Registrasi berhasil. Silakan login menggunakan akun Anda.");
                 UI.getCurrent().navigate(LoginView.class);
             } catch (DomainException ex) {
+                progressBar.setVisible(false);
                 errorBox.setText(ex.getMessage());
                 errorBox.setVisible(true);
             }
@@ -91,7 +98,7 @@ public class RegisterView extends Div implements BeforeEnterObserver {
         Div footer = new Div(new Span("Sudah memiliki akun? "), new RouterLink("Masuk di sini", LoginView.class));
         footer.getStyle().set("font-size", "0.86rem").set("color", "var(--dw-text-secondary)").set("margin-top", "0.5rem");
 
-        card.add(brand, title, subtitle, errorBox, fullNameField, usernameField, passwordField, confirmField, registerBtn, footer);
+        card.add(brand, title, subtitle, errorBox, fullNameField, usernameField, passwordField, confirmField, progressBar, registerBtn, footer);
         add(card);
     }
 

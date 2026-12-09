@@ -10,6 +10,7 @@ import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.vaadin.flow.component.progressbar.ProgressBar;
 import com.vaadin.flow.component.textfield.PasswordField;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.router.BeforeEnterEvent;
@@ -50,30 +51,43 @@ public class LoginView extends Div implements BeforeEnterObserver {
         errorBox.setVisible(false);
 
         TextField usernameField = new TextField("Username");
+        usernameField.setId("login-username");
         usernameField.setWidthFull();
         usernameField.setRequiredIndicatorVisible(true);
         usernameField.setPlaceholder("Masukkan username");
+        usernameField.getElement().executeJs(
+                "const input = this.querySelector('input[slot=\"input\"]'); if (input) input.id = 'login-username';");
 
         PasswordField passwordField = new PasswordField("Password");
+        passwordField.setId("login-password");
         passwordField.setWidthFull();
         passwordField.setRequiredIndicatorVisible(true);
         passwordField.setPlaceholder("Masukkan password");
+        passwordField.getElement().executeJs(
+                "const input = this.querySelector('input[slot=\"input\"]'); if (input) input.id = 'login-password';");
+
+        ProgressBar progressBar = new ProgressBar();
+        progressBar.setIndeterminate(true);
+        progressBar.setVisible(false);
 
         Button submitBtn = new Button("Masuk", VaadinIcon.SIGN_IN.create(), e -> {
             errorBox.setVisible(false);
+            progressBar.setVisible(true);
             try {
                 authSession.login(usernameField.getValue(), passwordField.getValue());
                 UI.getCurrent().navigate(DashboardView.class);
             } catch (DomainException ex) {
+                progressBar.setVisible(false);
                 errorBox.setText(ex.getMessage());
                 errorBox.setVisible(true);
             }
         });
+        submitBtn.setId("login-submit");
         submitBtn.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
         submitBtn.setWidthFull();
         submitBtn.addClickShortcut(Key.ENTER);
 
-        card.add(brand, title, subtitle, errorBox, usernameField, passwordField, submitBtn);
+        card.add(brand, title, subtitle, errorBox, usernameField, passwordField, progressBar, submitBtn);
 
         if (authUseCase.isSelfRegistrationAllowed()) {
             Div footer = new Div(new Span("Belum memiliki akun operator? "), new RouterLink("Daftar akun baru", RegisterView.class));

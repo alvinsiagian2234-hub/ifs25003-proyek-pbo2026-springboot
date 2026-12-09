@@ -22,6 +22,8 @@ import org.delcom.ifs25003springbootdefectwise.usecase.production.ProductionOrde
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 import javax.sql.DataSource;
 import java.nio.file.Path;
@@ -239,6 +241,20 @@ public class AppConfig {
             DatabaseConfig databaseConfig
     ) {
         return new DashboardAnalyticsUseCase(analyticsRepository, inspectionRepository, databaseConfig.getAppZoneId());
+    }
+
+    @Bean
+    public WebMvcConfigurer uploadsResourceConfigurer(
+            @Value("${defectwise.storage.path:./uploads}") String storagePath
+    ) {
+        String location = Path.of(storagePath).toAbsolutePath().normalize().toUri().toString();
+        return new WebMvcConfigurer() {
+            @Override
+            public void addResourceHandlers(ResourceHandlerRegistry registry) {
+                registry.addResourceHandler("/uploads/**")
+                        .addResourceLocations(location);
+            }
+        };
     }
 
     @Bean

@@ -1,8 +1,12 @@
 package org.delcom.ifs25003springbootdefectwise;
 
+import org.delcom.ifs25003springbootdefectwise.config.AppConfig;
 import org.delcom.ifs25003springbootdefectwise.config.DatabaseConfig;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistration;
+import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -11,6 +15,8 @@ import java.time.ZoneId;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.*;
 
 class DotEnvAndConfigTest {
 
@@ -84,8 +90,17 @@ class DotEnvAndConfigTest {
     }
 
     @Test
-    void databaseConfigResolvesZoneId() {
+    void databaseConfigResolvesZoneIdAndUploadsConfigurerRegistersHandler(@TempDir Path tempDir) {
         DatabaseConfig cfg = new DatabaseConfig("Asia/Jakarta");
         assertThat(cfg.getAppZoneId()).isEqualTo(ZoneId.of("Asia/Jakarta"));
+
+        AppConfig appConfig = new AppConfig();
+        WebMvcConfigurer webCfg = appConfig.uploadsResourceConfigurer(tempDir.toString());
+        ResourceHandlerRegistry registry = mock(ResourceHandlerRegistry.class);
+        ResourceHandlerRegistration registration = mock(ResourceHandlerRegistration.class);
+        when(registry.addResourceHandler("/uploads/**")).thenReturn(registration);
+        webCfg.addResourceHandlers(registry);
+        verify(registry).addResourceHandler("/uploads/**");
+        verify(registration).addResourceLocations(anyString());
     }
 }

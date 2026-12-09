@@ -75,14 +75,14 @@ public class ProductListView extends VerticalLayout implements BeforeEnterObserv
         searchField.setWidth("260px");
         statusFilter.setItems("Semua", "Aktif", "Nonaktif");
         statusFilter.setValue("Semua");
-        sortFilter.setItems("name", "sku", "product_type", "created_at");
+        sortFilter.setItems("created_at", "name", "sku", "product_type");
         sortFilter.setItemLabelGenerator(key -> switch (key) {
             case "sku" -> "SKU";
             case "product_type" -> "Jenis Produk";
-            case "created_at" -> "Tanggal Dibuat";
+            case "created_at" -> "Terbaru";
             default -> "Nama Produk";
         });
-        sortFilter.setValue("name");
+        sortFilter.setValue("created_at");
 
         Button filterBtn = new Button("Cari", VaadinIcon.SEARCH.create(), e -> refresh());
         filterBtn.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
@@ -131,7 +131,8 @@ public class ProductListView extends VerticalLayout implements BeforeEnterObserv
             case "Nonaktif" -> Boolean.FALSE;
             default -> null;
         };
-        List<Product> items = productUseCase.search(actor, searchField.getValue(), activeOnly, sortFilter.getValue(), true);
+        boolean ascending = !"created_at".equals(sortFilter.getValue());
+        List<Product> items = productUseCase.search(actor, searchField.getValue(), activeOnly, sortFilter.getValue(), ascending);
         grid.setItems(items);
         grid.setVisible(!items.isEmpty());
         emptyBox.setVisible(items.isEmpty());
