@@ -15,3 +15,7 @@ package-lock.json
 tsconfig.json
 types.d.ts
 vite.generated.ts
+app.jar
+latest-app.zip
+trivy-results.sarif
+.trivy-cache/
