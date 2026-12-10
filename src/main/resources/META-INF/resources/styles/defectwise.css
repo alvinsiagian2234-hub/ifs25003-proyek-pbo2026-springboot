@@ -331,3 +331,9 @@ vaadin-button, vaadin-side-nav-item {
   text-decoration: underline;
   font-weight: 600;
 }
+
+/* Sembunyikan indikator koneksi bawaan Vaadin saat tidak aktif.
+   Saat koneksi terputus, popover terbuka (:popover-open) dan pesan tetap tampil. */
+vaadin-connection-indicator:not(:popover-open) {
+  display: none !important;
+}
