@@ -18,13 +18,17 @@ public class VaadinConfig implements AppShellConfigurator {
                 "DefectWise adalah sistem pengendalian mutu (QC) produksi konveksi: inspeksi, analisis cacat, corrective action, dan laporan mutu.");
         settings.addLink("icon", "data:,");
         // Indikator koneksi bawaan Vaadin berada di luar landmark (aturan Axe "region").
-        // Elemen ini hanya status teknis, jadi disembunyikan dari pembaca layar.
+        // Dijadikan landmark region bernama agar kontennya dianggap berada di dalam landmark.
         settings.addInlineWithContents(
                 "document.addEventListener('DOMContentLoaded',function(){"
-                        + "var hide=function(){document.querySelectorAll('vaadin-connection-indicator')"
-                        + ".forEach(function(e){e.setAttribute('aria-hidden','true');});};"
-                        + "hide();"
-                        + "new MutationObserver(hide).observe(document.body,{childList:true,subtree:true});"
+                        + "var fix=function(){document.querySelectorAll('vaadin-connection-indicator')"
+                        + ".forEach(function(e){"
+                        + "if(e.getAttribute('role')!=='region'){"
+                        + "e.setAttribute('role','region');"
+                        + "e.setAttribute('aria-label','Status koneksi');"
+                        + "}});};"
+                        + "fix();"
+                        + "new MutationObserver(fix).observe(document.body,{childList:true,subtree:true});"
                         + "});",
                 Inline.Wrapping.JAVASCRIPT);
     }
