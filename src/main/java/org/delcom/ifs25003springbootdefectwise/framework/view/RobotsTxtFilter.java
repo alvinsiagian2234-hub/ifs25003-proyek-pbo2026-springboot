@@ -21,7 +21,15 @@ public class RobotsTxtFilter extends OncePerRequestFilter {
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
-        return !"/robots.txt".equals(request.getRequestURI());
+        String path = request.getServletPath();
+        if (path == null || path.isBlank()) {
+            path = request.getRequestURI();
+            String contextPath = request.getContextPath();
+            if (contextPath != null && !contextPath.isEmpty() && path.startsWith(contextPath)) {
+                path = path.substring(contextPath.length());
+            }
+        }
+        return !"/robots.txt".equals(path);
     }
 
     @Override
@@ -30,6 +38,7 @@ public class RobotsTxtFilter extends OncePerRequestFilter {
                                     FilterChain chain) throws IOException {
         response.setStatus(HttpServletResponse.SC_OK);
         response.setContentType("text/plain;charset=UTF-8");
+        response.setHeader("Cache-Control", "public, max-age=3600");
         response.getWriter().write("User-agent: *\nAllow: /\n");
     }
 }
