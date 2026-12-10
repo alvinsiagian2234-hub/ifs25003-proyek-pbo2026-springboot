@@ -1,5 +1,6 @@
 package org.delcom.ifs25003springbootdefectwise.framework.view;
 
+import jakarta.servlet.http.HttpServletResponse;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockFilterChain;
 import org.springframework.mock.web.MockHttpServletRequest;
@@ -39,12 +40,29 @@ class ImmutableStaticAssetCacheFilterTest {
         assertThat(unversionedStylesheetResponse.getHeader("Cache-Control")).isNull();
     }
 
+    @Test
+    void preventsDownstreamHandlersFromOverridingImmutableCachePolicy() throws Exception {
+        ImmutableStaticAssetCacheFilter filter = new ImmutableStaticAssetCacheFilter();
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        request.setMethod("GET");
+        request.setRequestURI("/VAADIN/build/generated-flow-imports-B-aQruVm.js");
+        request.setServletPath(request.getRequestURI());
+        MockHttpServletResponse response = new MockHttpServletResponse();
+
+        filter.doFilter(request, response, (servletRequest, servletResponse) ->
+                ((HttpServletResponse) servletResponse).setHeader("Cache-Control", "max-age=3600"));
+
+        assertThat(response.getHeader("Cache-Control"))
+                .isEqualTo("public, max-age=31536000, immutable");
+    }
+
     private MockHttpServletResponse filterRequest(
             ImmutableStaticAssetCacheFilter filter,
             String path,
             String query
     ) throws Exception {
         MockHttpServletRequest request = new MockHttpServletRequest();
+        request.setMethod("GET");
         request.setRequestURI(path);
         request.setServletPath(path);
         if (query != null) {

@@ -69,6 +69,7 @@ public class MainLayout extends AppLayout {
         header.setJustifyContentMode(FlexComponent.JustifyContentMode.BETWEEN);
         header.setAlignItems(FlexComponent.Alignment.CENTER);
         header.addClassName("dw-header");
+        header.getElement().setAttribute("role", "banner");
         addToNavbar(header);
     }
 
@@ -78,6 +79,8 @@ public class MainLayout extends AppLayout {
 
         VerticalLayout drawer = new VerticalLayout();
         drawer.addClassName("dw-drawer");
+        drawer.getElement().setAttribute("role", "navigation");
+        drawer.getElement().setAttribute("aria-label", "Navigasi utama");
         drawer.setPadding(false);
         drawer.setSpacing(false);
 

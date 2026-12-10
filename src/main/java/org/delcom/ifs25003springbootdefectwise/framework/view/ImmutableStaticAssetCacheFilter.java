@@ -4,6 +4,7 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletResponseWrapper;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
@@ -24,7 +25,8 @@ public class ImmutableStaticAssetCacheFilter extends OncePerRequestFilter {
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
-        return !isImmutableAsset(request);
+        return !("GET".equals(request.getMethod()) || "HEAD".equals(request.getMethod()))
+                || !isImmutableAsset(request);
     }
 
     @Override
@@ -33,8 +35,7 @@ public class ImmutableStaticAssetCacheFilter extends OncePerRequestFilter {
             HttpServletResponse response,
             FilterChain chain
     ) throws ServletException, IOException {
-        response.setHeader("Cache-Control", IMMUTABLE_CACHE_CONTROL);
-        chain.doFilter(request, response);
+        chain.doFilter(request, new ImmutableCacheResponse(response));
     }
 
     private boolean isImmutableAsset(HttpServletRequest request) {
@@ -88,6 +89,32 @@ public class ImmutableStaticAssetCacheFilter extends OncePerRequestFilter {
             }
         }
         return false;
+    }
+
+    private static final class ImmutableCacheResponse extends HttpServletResponseWrapper {
+
+        private ImmutableCacheResponse(HttpServletResponse response) {
+            super(response);
+            setHeader("Cache-Control", IMMUTABLE_CACHE_CONTROL);
+        }
+
+        @Override
+        public void setHeader(String name, String value) {
+            super.setHeader(name, isCacheControl(name) ? IMMUTABLE_CACHE_CONTROL : value);
+        }
+
+        @Override
+        public void addHeader(String name, String value) {
+            if (isCacheControl(name)) {
+                super.setHeader(name, IMMUTABLE_CACHE_CONTROL);
+            } else {
+                super.addHeader(name, value);
+            }
+        }
+
+        private static boolean isCacheControl(String name) {
+            return "Cache-Control".equalsIgnoreCase(name);
+        }
     }
 
     private static boolean isVersionHash(String value) {
