@@ -11,17 +11,16 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 import java.util.Set;
-import java.util.regex.Pattern;
 
 @Component
 @Order(Ordered.HIGHEST_PRECEDENCE + 1)
 public class ImmutableStaticAssetCacheFilter extends OncePerRequestFilter {
 
     private static final String IMMUTABLE_CACHE_CONTROL = "public, max-age=31536000, immutable";
-    private static final Pattern HASHED_BUILD_ASSET =
-            Pattern.compile("(?=.*[A-Z0-9]).+-[A-Za-z0-9_-]{8,}\\.(?:js|css|svg|woff2?)");
-    private static final Pattern VERSION_HASH = Pattern.compile("[A-Fa-f0-9]{8,64}");
     private static final Set<String> VERSIONED_STYLES = Set.of("/lumo/lumo.css", "/styles/defectwise.css");
+    private static final Set<String> HASHED_EXTENSIONS = Set.of("js", "css", "svg", "woff", "woff2");
+    private static final int MIN_HASH_LENGTH = 8;
+    private static final int MAX_VERSION_LENGTH = 64;
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
@@ -46,20 +45,78 @@ public class ImmutableStaticAssetCacheFilter extends OncePerRequestFilter {
         }
 
         if (path.startsWith("/VAADIN/build/")) {
-            String filename = path.substring(path.lastIndexOf('/') + 1);
-            return HASHED_BUILD_ASSET.matcher(filename).matches();
+            return isHashedBuildAsset(path.substring(path.lastIndexOf('/') + 1));
         }
 
         if (VERSIONED_STYLES.contains(path)) {
-            String version = request.getParameter("v-c");
-            return version != null && VERSION_HASH.matcher(version).matches();
+            return isVersionHash(request.getParameter("v-c"));
         }
 
         if (path.startsWith("/VAADIN/static/")) {
-            String version = request.getParameter("v");
-            return version != null && VERSION_HASH.matcher(version).matches();
+            return isVersionHash(request.getParameter("v"));
         }
 
         return false;
+    }
+
+    /** Nama file build Vaadin berbentuk "nama-HASH.ext", HASH minimal 8 karakter dan mengandung huruf besar/angka. */
+    private static boolean isHashedBuildAsset(String filename) {
+        int dot = filename.lastIndexOf('.');
+        if (dot <= 0 || !HASHED_EXTENSIONS.contains(filename.substring(dot + 1))) {
+            return false;
+        }
+        if (!hasUpperCaseOrDigit(filename)) {
+            return false;
+        }
+        String base = filename.substring(0, dot);
+        int end = base.length();
+        if (end < MIN_HASH_LENGTH + 2) {
+            return false;
+        }
+        for (int i = end - MIN_HASH_LENGTH; i < end; i++) {
+            if (!isHashChar(base.charAt(i))) {
+                return false;
+            }
+        }
+        for (int p = end - MIN_HASH_LENGTH - 1; p >= 1; p--) {
+            char c = base.charAt(p);
+            if (c == '-') {
+                return true;
+            }
+            if (!isHashChar(c)) {
+                return false;
+            }
+        }
+        return false;
+    }
+
+    private static boolean isVersionHash(String value) {
+        if (value == null || value.length() < MIN_HASH_LENGTH || value.length() > MAX_VERSION_LENGTH) {
+            return false;
+        }
+        for (int i = 0; i < value.length(); i++) {
+            if (!isHexChar(value.charAt(i))) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean hasUpperCaseOrDigit(String value) {
+        for (int i = 0; i < value.length(); i++) {
+            char c = value.charAt(i);
+            if ((c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9')) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean isHashChar(char c) {
+        return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_' || c == '-';
+    }
+
+    private static boolean isHexChar(char c) {
+        return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F');
     }
 }
