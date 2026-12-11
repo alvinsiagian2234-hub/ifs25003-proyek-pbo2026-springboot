@@ -151,6 +151,7 @@ public class LightweightLoginFilter extends OncePerRequestFilter {
                   <meta name="description" content="Masuk ke DefectWise, sistem pengendalian mutu produksi konveksi.">
                   <meta name="color-scheme" content="light">
                   <title>Masuk — DefectWise</title>
+                  <link rel="icon" href="data:,">
                   <style>
                     :root { color-scheme: light; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #0f172a; background: #f1f5f9; }
                     * { box-sizing: border-box; }
