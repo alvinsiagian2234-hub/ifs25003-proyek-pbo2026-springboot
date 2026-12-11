@@ -50,7 +50,7 @@ class LightweightLoginFilterTest {
         assertThat(response.getContentType()).isEqualTo("text/html;charset=UTF-8");
         assertThat(response.getHeader("Cache-Control")).isEqualTo("no-store");
         assertThat(html).contains("<html lang=\"id\">", "name=\"_csrf\"", "for=\"login-username\"",
-                "href=\"/register\"");
+                "id=\"login-submit\"", "href=\"/register\"");
         assertThat(html).doesNotContain("<script", "VAADIN/build", "lumo.css", "defectwise.css");
         assertThat(chain.getRequest()).isNull();
     }

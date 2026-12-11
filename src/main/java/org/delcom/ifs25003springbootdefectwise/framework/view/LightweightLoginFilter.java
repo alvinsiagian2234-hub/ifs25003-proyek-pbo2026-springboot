@@ -168,7 +168,7 @@ public class LightweightLoginFilter extends OncePerRequestFilter {
                       <input id="login-username" name="username" type="text" autocomplete="username" placeholder="Masukkan username" required>
                       <label for="login-password">Password</label>
                       <input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Masukkan password" required>
-                      <button type="submit">Masuk</button>
+                      <button id="login-submit" type="submit">Masuk</button>
                     </form>
                     __REGISTER_LINK__
                   </main>
