@@ -67,6 +67,12 @@ pipeline {
                     ./mvnw -B clean verify -Pproduction \
                         -Dmaven.repo.local="$MAVEN_LOCAL_REPO"
 
+                    echo "=== Prepare Java dependencies for SonarQube ==="
+                    ./mvnw -B dependency:copy-dependencies \
+                        -DincludeScope=test \
+                        -DoutputDirectory=target/sonar-libraries \
+                        -Dmaven.repo.local="$MAVEN_LOCAL_REPO"
+
                     echo "=== Build & Tests Passed ==="
                     ls -lh target/*.jar || true
                     ls -lh target/site/jacoco/jacoco.xml || true
@@ -189,6 +195,8 @@ pipeline {
                         sonar-scanner \
                             -Dsonar.java.binaries=target/classes \
                             -Dsonar.java.test.binaries=target/test-classes \
+                            '-Dsonar.java.libraries=target/sonar-libraries/*.jar' \
+                            '-Dsonar.java.test.libraries=target/sonar-libraries/*.jar' \
                             -Dsonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml
 
                         echo "=== SonarQube Analysis Completed ==="

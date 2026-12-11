@@ -68,8 +68,9 @@ public class DashboardAnalyticsUseCase {
     }
 
     public AnomalyInsight evaluateAnomaly(Integer productId, QualityMetrics currentMetrics, Integer excludeInspectionId) {
-        if (productId == null || currentMetrics.rejectionRate().isEmpty()) {
-            return new AnomalyInsight(false, false, 0, currentMetrics.rejectionRate(), Optional.empty(),
+        Optional<BigDecimal> currentRejectionRate = currentMetrics.rejectionRate();
+        if (productId == null || currentRejectionRate.isEmpty()) {
+            return new AnomalyInsight(false, false, 0, currentRejectionRate, Optional.empty(),
                     "Pilih produk dengan data inspeksi untuk melihat perbandingan pola terhadap baseline historis.");
         }
         List<QualityMetrics> history = analyticsRepository.findHistoricalProductMetrics(productId, excludeInspectionId);
@@ -81,7 +82,7 @@ public class DashboardAnalyticsUseCase {
         long totalInspected = history.stream().mapToLong(QualityMetrics::totalInspected).sum();
         long totalRejected = history.stream().mapToLong(QualityMetrics::totalRejected).sum();
         Optional<BigDecimal> baselineOpt = QualityMetrics.percentage(totalRejected, totalInspected);
-        BigDecimal currentRate = currentMetrics.rejectionRate().get();
+        BigDecimal currentRate = currentRejectionRate.orElseThrow();
         BigDecimal baselineRate = baselineOpt.orElse(BigDecimal.ZERO);
         BigDecimal delta = currentRate.subtract(baselineRate);
         boolean anomalyDetected = delta.compareTo(ANOMALY_DELTA_THRESHOLD) >= 0;

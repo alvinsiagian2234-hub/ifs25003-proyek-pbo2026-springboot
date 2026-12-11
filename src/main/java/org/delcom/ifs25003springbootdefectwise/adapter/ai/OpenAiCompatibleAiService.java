@@ -169,9 +169,10 @@ public class OpenAiCompatibleAiService implements AiService {
     }
 
     private String sendWithRetries(HttpRequest request) {
-        int attempts = maxRetries + 1;
-        AiServiceException lastError = null;
-        for (int attempt = 1; attempt <= attempts; attempt++) {
+        long attempts = (long) maxRetries + 1;
+        AiServiceException lastError = new AiServiceException("AI_RETRY_EXHAUSTED",
+                "Analisis AI gagal tanpa menerima respons yang dapat diproses.");
+        for (long attempt = 1; attempt <= attempts; attempt++) {
             try {
                 HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
                 int status = response.statusCode();

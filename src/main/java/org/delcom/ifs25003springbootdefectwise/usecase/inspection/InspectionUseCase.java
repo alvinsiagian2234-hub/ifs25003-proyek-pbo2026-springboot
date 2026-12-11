@@ -26,7 +26,9 @@ import org.delcom.ifs25003springbootdefectwise.usecase.AccessGuard;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 
 public class InspectionUseCase {
 
@@ -40,6 +42,51 @@ public class InspectionUseCase {
             String evidenceContentType,
             String existingEvidencePath
     ) {
+        public FindingCommand {
+            evidenceBytes = evidenceBytes == null ? null : evidenceBytes.clone();
+        }
+
+        @Override
+        public byte[] evidenceBytes() {
+            return evidenceBytes == null ? null : evidenceBytes.clone();
+        }
+
+        @Override
+        public boolean equals(Object other) {
+            if (this == other) {
+                return true;
+            }
+            if (!(other instanceof FindingCommand that)) {
+                return false;
+            }
+            return affectedQuantity == that.affectedQuantity
+                    && Objects.equals(defectCategoryId, that.defectCategoryId)
+                    && severity == that.severity
+                    && Objects.equals(description, that.description)
+                    && Arrays.equals(evidenceBytes, that.evidenceBytes)
+                    && Objects.equals(evidenceFileName, that.evidenceFileName)
+                    && Objects.equals(evidenceContentType, that.evidenceContentType)
+                    && Objects.equals(existingEvidencePath, that.existingEvidencePath);
+        }
+
+        @Override
+        public int hashCode() {
+            int result = Objects.hash(defectCategoryId, affectedQuantity, severity, description,
+                    evidenceFileName, evidenceContentType, existingEvidencePath);
+            return 31 * result + Arrays.hashCode(evidenceBytes);
+        }
+
+        @Override
+        public String toString() {
+            return "FindingCommand[defectCategoryId=" + defectCategoryId
+                    + ", affectedQuantity=" + affectedQuantity
+                    + ", severity=" + severity
+                    + ", description=" + description
+                    + ", evidenceBytes=" + (evidenceBytes == null ? "null" : "byte[" + evidenceBytes.length + "]")
+                    + ", evidenceFileName=" + evidenceFileName
+                    + ", evidenceContentType=" + evidenceContentType
+                    + ", existingEvidencePath=" + existingEvidencePath + "]";
+        }
     }
 
     private final InspectionRepository inspectionRepository;
@@ -246,8 +293,9 @@ public class InspectionUseCase {
                 throw new ValidationException("Jumlah unit terdampak tidak boleh melebihi jumlah unit diperiksa.");
             }
             String evidencePath = cmd.existingEvidencePath();
-            if (cmd.evidenceBytes() != null && cmd.evidenceBytes().length > 0) {
-                StoredFile stored = fileStorage.storeImage(cmd.evidenceFileName(), cmd.evidenceContentType(), cmd.evidenceBytes());
+            byte[] evidenceBytes = cmd.evidenceBytes();
+            if (evidenceBytes != null && evidenceBytes.length > 0) {
+                StoredFile stored = fileStorage.storeImage(cmd.evidenceFileName(), cmd.evidenceContentType(), evidenceBytes);
                 evidencePath = stored.relativePath();
                 newlyUploaded.add(evidencePath);
             }
