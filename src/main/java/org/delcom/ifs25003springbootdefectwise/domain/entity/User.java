@@ -3,6 +3,7 @@ package org.delcom.ifs25003springbootdefectwise.domain.entity;
 import org.delcom.ifs25003springbootdefectwise.domain.enums.UserRole;
 import org.delcom.ifs25003springbootdefectwise.domain.exception.ValidationException;
 
+import java.io.Serializable;
 import java.time.LocalDateTime;
 
 public record User(
@@ -15,7 +16,7 @@ public record User(
         String photoPath,
         LocalDateTime createdAt,
         LocalDateTime updatedAt
-) {
+) implements Serializable {
     public User {
         if (username == null || username.isBlank()) {
             throw new ValidationException("Username wajib diisi.");

@@ -5,6 +5,10 @@ import org.delcom.ifs25003springbootdefectwise.domain.enums.*;
 import org.delcom.ifs25003springbootdefectwise.domain.exception.*;
 import org.junit.jupiter.api.Test;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
@@ -13,6 +17,19 @@ import static org.assertj.core.api.Assertions.*;
 class DomainEntitiesTest {
 
     private static final LocalDateTime NOW = LocalDateTime.of(2026, 6, 1, 10, 0);
+
+    @Test
+    void userCanBeSerializedForHttpSessionPersistence() throws Exception {
+        User user = new User(1, "admin", "hash", "Admin Name", UserRole.ADMIN, true, null, NOW, NOW);
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        try (ObjectOutputStream output = new ObjectOutputStream(bytes)) {
+            output.writeObject(user);
+        }
+
+        try (ObjectInputStream input = new ObjectInputStream(new ByteArrayInputStream(bytes.toByteArray()))) {
+            assertThat(input.readObject()).isEqualTo(user);
+        }
+    }
 
     @Test
     void userValidationsAndTransformations() {
