@@ -3,12 +3,14 @@ package org.delcom.ifs25003springbootdefectwise.framework.auth;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.server.VaadinSession;
 import com.vaadin.flow.server.WrappedSession;
+import jakarta.servlet.http.HttpSession;
 import org.delcom.ifs25003springbootdefectwise.domain.entity.User;
 import org.delcom.ifs25003springbootdefectwise.domain.enums.UserRole;
 import org.delcom.ifs25003springbootdefectwise.usecase.auth.AuthUseCase;
 import org.springframework.stereotype.Component;
 
 import java.util.Arrays;
+import java.util.Objects;
 import java.util.Optional;
 
 @Component
@@ -23,9 +25,24 @@ public class AuthSession {
     }
 
     public User login(String username, String password) {
-        User user = authUseCase.login(username, password);
+        User user = authenticate(username, password);
         setCurrentUser(user);
         return user;
+    }
+
+    public User login(HttpSession session, String username, String password) {
+        Objects.requireNonNull(session, "session");
+        User user = authenticate(username, password);
+        session.setAttribute(SESSION_USER_KEY, user);
+        return user;
+    }
+
+    public boolean isAuthenticated(HttpSession session) {
+        return session != null && session.getAttribute(SESSION_USER_KEY) instanceof User;
+    }
+
+    private User authenticate(String username, String password) {
+        return authUseCase.login(username, password);
     }
 
     public void setCurrentUser(User user) {
