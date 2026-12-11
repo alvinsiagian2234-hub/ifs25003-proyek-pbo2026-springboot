@@ -39,8 +39,9 @@ public class LightweightLoginFilter extends OncePerRequestFilter {
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
         String method = request.getMethod();
-        return !"/login".equals(requestPath(request))
-                || !("GET".equals(method) || "POST".equals(method));
+        String path = requestPath(request);
+        return !("/login".equals(path) && ("GET".equals(method) || "POST".equals(method))
+                || "/".equals(path) && "GET".equals(method));
     }
 
     @Override
@@ -49,19 +50,32 @@ public class LightweightLoginFilter extends OncePerRequestFilter {
             HttpServletResponse response,
             FilterChain chain
     ) throws ServletException, IOException {
-        setNoStoreHeaders(response);
         if ("GET".equals(request.getMethod())) {
-            serveLoginPage(request, response);
+            serveLoginPage(request, response, chain);
         } else {
+            setNoStoreHeaders(response);
             processLogin(request, response);
         }
     }
 
-    private void serveLoginPage(HttpServletRequest request, HttpServletResponse response) throws IOException {
-        HttpSession session = request.getSession(true);
-        if (authSession.isAuthenticated(session)) {
+    private void serveLoginPage(
+            HttpServletRequest request,
+            HttpServletResponse response,
+            FilterChain chain
+    ) throws ServletException, IOException {
+        String path = requestPath(request);
+        HttpSession session = request.getSession(false);
+        if ("/".equals(path) && authSession.isAuthenticated(session)) {
+            chain.doFilter(request, response);
+            return;
+        }
+        setNoStoreHeaders(response);
+        if ("/login".equals(path) && authSession.isAuthenticated(session)) {
             redirectToApplication(request, response);
             return;
+        }
+        if (session == null) {
+            session = request.getSession(true);
         }
         writeLoginPage(request, response, csrfToken(session), null);
     }

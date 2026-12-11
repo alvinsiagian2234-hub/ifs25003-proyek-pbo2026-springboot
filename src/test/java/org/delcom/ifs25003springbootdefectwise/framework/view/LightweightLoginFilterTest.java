@@ -56,6 +56,43 @@ class LightweightLoginFilterTest {
     }
 
     @Test
+    void servesTheApplicationRootAsLoginForAnonymousVisitors() throws Exception {
+        MockHttpServletRequest request = new MockHttpServletRequest("GET", "/");
+        request.setServletPath("/");
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        MockFilterChain chain = new MockFilterChain();
+
+        filter.doFilter(request, response, chain);
+
+        assertThat(response.getStatus()).isEqualTo(200);
+        assertThat(response.getContentAsString()).contains("id=\"login-submit\"", "action=\"/login\"");
+        assertThat(response.getContentAsString()).doesNotContain("VAADIN/build");
+        assertThat(chain.getRequest()).isNull();
+    }
+
+    @Test
+    void forwardsAuthenticatedApplicationRootToVaadin() throws Exception {
+        User user = new User(1, "alice", "hash", "Alice", UserRole.PRODUCTION_OPERATOR,
+                true, null, LocalDateTime.now(), LocalDateTime.now());
+        when(authUseCase.login("alice", "secret")).thenReturn(user);
+        MockHttpServletRequest loginRequest = request("GET");
+        MockHttpServletResponse loginResponse = new MockHttpServletResponse();
+        filter.doFilter(loginRequest, loginResponse, new MockFilterChain());
+        HttpSession session = loginRequest.getSession(false);
+        authSession.login(session, "alice", "secret");
+
+        MockHttpServletRequest rootRequest = new MockHttpServletRequest("GET", "/");
+        rootRequest.setServletPath("/");
+        rootRequest.setSession(session);
+        MockHttpServletResponse rootResponse = new MockHttpServletResponse();
+        MockFilterChain chain = new MockFilterChain();
+
+        filter.doFilter(rootRequest, rootResponse, chain);
+
+        assertThat(chain.getRequest()).isSameAs(rootRequest);
+    }
+
+    @Test
     void authenticatesWithCsrfAndRotatesTheSessionId() throws Exception {
         MockHttpServletRequest getRequest = request("GET");
         MockHttpServletResponse getResponse = new MockHttpServletResponse();
