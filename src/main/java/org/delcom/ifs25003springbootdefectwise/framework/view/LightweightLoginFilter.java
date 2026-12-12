@@ -41,7 +41,7 @@ public class LightweightLoginFilter extends OncePerRequestFilter {
         String method = request.getMethod();
         String path = requestPath(request);
         return !("/login".equals(path) && ("GET".equals(method) || "POST".equals(method))
-                || "/".equals(path) && "GET".equals(method));
+                || "/".equals(path) && "GET".equals(method) && request.getParameter("v-r") == null);
     }
 
     @Override

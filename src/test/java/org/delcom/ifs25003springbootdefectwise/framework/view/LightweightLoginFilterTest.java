@@ -167,6 +167,21 @@ class LightweightLoginFilterTest {
         assertThat(chain.getRequest()).isSameAs(request);
     }
 
+    @Test
+    void letsVaadinInitializationRequestsAtRootContinueToVaadin() throws Exception {
+        MockHttpServletRequest request = new MockHttpServletRequest("GET", "/");
+        request.setServletPath("/");
+        request.setParameter("v-r", "init");
+        request.setParameter("location", "register");
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        MockFilterChain chain = new MockFilterChain();
+
+        filter.doFilter(request, response, chain);
+
+        assertThat(chain.getRequest()).isSameAs(request);
+        assertThat(response.getContentAsString()).isEmpty();
+    }
+
     private static MockHttpServletRequest request(String method) {
         MockHttpServletRequest request = new MockHttpServletRequest(method, "/login");
         request.setServletPath("/login");
